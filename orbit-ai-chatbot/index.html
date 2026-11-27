@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit AI — Multi-model Chat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">✦</span><span>Orbit AI</span></div>
+      <p>made by pratik</p>
+      <button id="newChat" class="new-chat">＋ New chat</button>
+      <div class="side-label">YOUR CHATS</div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="sidebar-bottom">
+        <button id="settingsOpen" class="settings-link">⚙ API settings</button>
+        <p>Keys come from config.js or this form. Chats are saved in this browser.</p>
+        <p class="creator">Created by Pratik</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-button menu-btn" title="Chats" aria-label="Chats">☰</button>
+        <div class="mobile-brand">✦ Orbit AI</div>
+        <div class="model-wrap">
+          <label for="modelSelect">MODEL</label>
+          <select id="modelSelect">
+            <option value="groq">Quin</option>
+            <option value="gemini">Winz</option>
+            <option value="openrouter">Broz</option>
+          </select>
+        </div>
+        <button id="clearChat" class="icon-button" title="Clear chat">⌫</button>
+      </header>
+
+      <section id="chat" class="chat">
+        <div class="welcome" id="welcome">
+          <div class="orb">✦</div>
+          <p class="eyebrow">YOUR AI WORKSPACE</p>
+          <h1>What can I help<br><span>you with today?</span></h1>
+          <p class="welcome-sub">Choose a model and ask anything. Switch models whenever you like.</p>
+          <div class="suggestions">
+            <button class="suggestion">Explain a difficult topic simply</button>
+            <button class="suggestion">Help me write Python code</button>
+            <button class="suggestion">Solve a maths problem step by step</button>
+          </div>
+        </div>
+        <div id="messages" class="messages"></div>
+      </section>
+
+      <footer class="composer-area">
+        <form id="chatForm" class="composer">
+          <textarea id="prompt" rows="1" placeholder="Message Orbit AI..." aria-label="Message"></textarea>
+          <button id="improveBtn" type="button" class="improve" title="Improve my prompt">✨</button>
+          <button id="sendBtn" type="submit" title="Send message">↑</button>
+        </form>
+        <p class="disclaimer">AI can make mistakes. Verify important information. API usage may be subject to provider limits or charges.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">CONNECTIONS &amp; BEHAVIOR</p><h2>Settings</h2></div>
+        <button id="settingsClose" class="icon-button">✕</button>
+      </div>
+
+      <h3 class="modal-section">API keys</h3>
+      <p class="modal-help">Keys can also be set in <code>config.js</code>. Keys typed here are kept in memory only.</p>
+      <label for="groqKey">Quin API key (free Groq key)</label>
+      <input id="groqKey" type="password" placeholder="gsk_..." autocomplete="off" />
+      <label for="geminiKey">Winz API key</label>
+      <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+      <label for="openrouterKey">Broz API key</label>
+      <input id="openrouterKey" type="password" placeholder="sk-or-..." autocomplete="off" />
+
+      <h3 class="modal-section">Reliability</h3>
+      <label class="check-row"><input id="autoFallback" type="checkbox" checked /> <span>Auto-fallback: if a model is busy, rate-limited or down, try another model that has a key</span></label>
+
+      <h3 class="modal-section">Assistant style</h3>
+      <label for="personaSelect">Persona (system prompt)</label>
+      <select id="personaSelect"></select>
+      <p id="personaPreview" class="modal-help persona-preview"></p>
+      <textarea id="customPrompt" class="hidden" rows="4" placeholder="Write your own instructions, e.g. who you are, what you're working on, and how you want answers."></textarea>
+      <p class="modal-help">Tip: telling the model your goal and context (e.g. “I'm a student learning X”) gets fuller, more useful answers than a bare question. The ✨ button next to the message box can rewrite a prompt for you.</p>
+
+      <h3 class="modal-section">Winz safety filters</h3>
+      <p class="modal-help">Adjusts how strictly Google's filters block each category for Winz only. Google always keeps some protections on (for example child safety) and may limit these settings on some models or accounts.</p>
+      <div class="safety-grid">
+        <label for="safetyHarassment">Harassment</label><select id="safetyHarassment" class="safety"></select>
+        <label for="safetyHate">Hate speech</label><select id="safetyHate" class="safety"></select>
+        <label for="safetySexual">Sexually explicit</label><select id="safetySexual" class="safety"></select>
+        <label for="safetyDangerous">Dangerous content</label><select id="safetyDangerous" class="safety"></select>
+      </div>
+
+      <div class="modal-actions">
+        <button id="saveKeys" class="primary">Save settings</button>
+        <button id="clearKeys" class="secondary">Clear keys</button>
+      </div>
+      <p id="keyStatus" class="key-status">No keys added yet.</p>
+      <p class="security-warning">Security: this browser-only demo sends keys from the browser to the selected provider. Do not publish it or use it for a public website. Use a backend proxy for production.</p>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="config.js"></script>
+  <script src="markdown.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

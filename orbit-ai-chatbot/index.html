@@ -11,7 +11,6 @@
     <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
     <aside class="sidebar">
       <div class="brand"><span class="brand-icon">✦</span><span>Orbit AI</span></div>
-      <p>made by pratik</p>
       <button id="newChat" class="new-chat">＋ New chat</button>
       <div class="side-label">YOUR CHATS</div>
       <div id="chatList" class="chat-list"></div>
@@ -32,6 +31,7 @@
             <option value="groq">Quin</option>
             <option value="gemini">Winz</option>
             <option value="openrouter">Broz</option>
+          <option value="pixo">Pixo · Images</option>
           </select>
         </div>
         <button id="clearChat" class="icon-button" title="Clear chat">⌫</button>
@@ -47,6 +47,7 @@
             <button class="suggestion">Explain a difficult topic simply</button>
             <button class="suggestion">Help me write Python code</button>
             <button class="suggestion">Solve a maths problem step by step</button>
+            <button class="suggestion">/image a cozy cabin in snowy mountains at sunset</button>
           </div>
         </div>
         <div id="messages" class="messages"></div>
@@ -54,7 +55,11 @@
 
       <footer class="composer-area">
         <form id="chatForm" class="composer">
+          <div id="attachBar" class="attach-bar hidden"></div>
+          <input id="fileInput" type="file" multiple hidden accept="image/*,application/pdf,text/*,.md,.csv,.json,.xml,.yml,.yaml,.log,.sql,.js,.ts,.tsx,.jsx,.py,.java,.c,.cpp,.cs,.go,.rs,.rb,.php,.sh,.html,.css" />
+          <button id="attachBtn" type="button" class="attach" title="Attach images, PDFs or text files" aria-label="Attach file">📎</button>
           <textarea id="prompt" rows="1" placeholder="Message Orbit AI..." aria-label="Message"></textarea>
+          <button id="micBtn" type="button" class="mic" title="Speak your message" aria-label="Voice input">🎤</button>
           <button id="improveBtn" type="button" class="improve" title="Improve my prompt">✨</button>
           <button id="sendBtn" type="submit" title="Send message">↑</button>
         </form>
@@ -71,13 +76,43 @@
       </div>
 
       <h3 class="modal-section">API keys</h3>
-      <p class="modal-help">Keys can also be set in <code>config.js</code>. Keys typed here are kept in memory only.</p>
+      <p class="modal-help">Keys typed here are saved in this browser, so you only enter them once. You can also put them in <code>config.js</code>, which takes priority.</p>
       <label for="groqKey">Quin API key (free Groq key)</label>
       <input id="groqKey" type="password" placeholder="gsk_..." autocomplete="off" />
       <label for="geminiKey">Winz API key</label>
       <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off" />
       <label for="openrouterKey">Broz API key</label>
       <input id="openrouterKey" type="password" placeholder="sk-or-..." autocomplete="off" />
+      <h3 class="modal-section">Image engines (Pixo)</h3>
+      <p class="modal-help">Pixo can use up to 3 free engines. If one hits its limit or is down, the next one draws the image automatically.</p>
+      <label for="hfKey">1 · Hugging Face token — fast (free monthly credits)</label>
+      <input id="hfKey" type="password" placeholder="hf_... (huggingface.co/settings/tokens)" autocomplete="off" />
+      <label for="pollKey">2 · Pollinations key — use a secret sk_ key</label>
+      <input id="pollKey" type="password" placeholder="sk_... from enter.pollinations.ai" autocomplete="off" />
+      <label for="hordeKey">3 · AI Horde key — optional, needs no key to work</label>
+      <input id="hordeKey" type="password" placeholder="optional, faster queue (aihorde.net/register)" autocomplete="off" />
+      <label for="imageEngine">Try first</label>
+      <select id="imageEngine">
+        <option value="auto">Auto (fastest available)</option>
+        <option value="huggingface">Hugging Face</option>
+        <option value="pollinations">Pollinations</option>
+        <option value="horde">AI Horde</option>
+      </select>
+      <p class="modal-help">AI Horde always works as the last backup with no key, but it can queue for a minute or two. Type <code>/image your idea</code> in any model to make an image.</p>
+
+      <h3 class="modal-section">Voice</h3>
+      <label for="voiceLang">Voice language (speaking and reading aloud)</label>
+      <select id="voiceLang">
+        <option value="auto">Auto (browser language)</option>
+        <option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-IN">English (India)</option>
+        <option value="hi-IN">Hindi</option><option value="mr-IN">Marathi</option><option value="es-ES">Spanish</option>
+        <option value="fr-FR">French</option><option value="de-DE">German</option><option value="pt-BR">Portuguese</option>
+        <option value="ar-SA">Arabic</option><option value="ja-JP">Japanese</option><option value="zh-CN">Chinese</option>
+      </select>
+      <label for="voiceRate">Reading speed</label>
+      <select id="voiceRate"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.2">Fast</option><option value="1.5">Very fast</option></select>
+      <label class="check-row"><input id="autoRead" type="checkbox" /> <span>Read replies aloud automatically</span></label>
+      <label class="check-row"><input id="autoSend" type="checkbox" /> <span>Send automatically when I stop speaking</span></label>
 
       <h3 class="modal-section">Reliability</h3>
       <label class="check-row"><input id="autoFallback" type="checkbox" checked /> <span>Auto-fallback: if a model is busy, rate-limited or down, try another model that has a key</span></label>
@@ -107,6 +142,14 @@
     </div>
   </div>
   <div id="toast" class="toast hidden"></div>
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lb-bar">
+      <span id="lbTitle" class="lb-title"></span>
+      <button id="lbDownload" type="button" class="lb-btn">⬇ Download</button>
+      <button id="lbClose" type="button" class="lb-btn" aria-label="Close">✕</button>
+    </div>
+    <div id="lbStage" class="lb-stage"><img id="lbImg" alt="" /></div>
+  </div>
   <script src="config.js"></script>
   <script src="markdown.js"></script>
   <script src="app.js"></script>
